@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+  #eventList {
+    color: black;
+  }
+</style>
+</head>
+<body class="animate__animated animate__fadeIn">
+
+  <h1 class="animate__animated animate__bounce">Admin Dashboard</h1>
+
+  <div id="stats" class="card">
+    <p>Total Tickets Booked: <span id="ticketCount">Loading...</span></p>
+    <p>Revenue: <span id="revenue">Loading...</span></p>
+    <p>Visitor Demographics: <span id="demographics">Loading...</span></p>
+  </div>
+
+  <div id="charts">
+    <h2>Daily Bookings</h2>
+    <canvas id="dailyChart" width="400" height="200"></canvas>
+  </div>
+
+  <div id="events" class="card">
+    <h2>Events</h2>
+    <form id="eventForm">
+      <input type="text" id="eventTitle" placeholder="Event Title" required />
+      <textarea id="eventDescription" placeholder="Event Description" required></textarea>
+      <button type="submit">Add Event</button>
+    </form>
+    <ul id="eventList"></ul>
+  </div>
+<div id="revenueChartContainer" class="card">
+  <h2>Monthly Revenue</h2>
+  <canvas id="revenueChart" width="400" height="200"></canvas>
+</div>
+<script>
+  const express = require('express');
+const mongoose = require('mongoose');
+const session = require('express-session');
+const cors = require('cors');
+const bodyParser = require('body-parser');
+
+const app = express();
+
+// Middleware
+app.use(cors());
+app.use(bodyParser.json());
+app.use(session({
+  secret: 'yourSecretKey',
+  resave: false,
+  saveUninitialized: true,
+}));
+
+// MongoDB Connection
+mongoose.connect('mongodb://localhost:27017/museum_ticket_booking', {
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+})
+.then(() => console.log('✅ MongoDB connected'))
+.catch((err) => console.error('❌ MongoDB connection error:', err));
+
+// Test Route
+app.get('/', (req, res) => {
+  res.send('🎟️ Museum Ticket Booking Backend is running!');
+});
+
+// Start Server
+const PORT = 5000;
+app.listen(PORT, () => {
+  console.log(`🚀 Server is running on http://localhost:${PORT}`);
+});
+
+</script>
+<div id="demographicsChartContainer" class="card">
+  <h2>Visitor Demographics</h2>
+  <canvas id="demographicsChart" width="400" height="200"></canvas>
+</div>
+  <script src="js/scripts.js"></script>
+</body>
+</html>

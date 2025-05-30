@@ -1,0 +1,133 @@
+/* General Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background-color: #f4f7fa;
+  color: #333;
+  padding: 20px;
+}
+
+/* Login Form */
+form#loginForm {
+  max-width: 400px;
+  margin: 100px auto;
+  padding: 2em;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+
+form#loginForm input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 1em;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+form#loginForm button {
+  width: 100%;
+  padding: 12px;
+  background-color: #007BFF;
+  color: white;
+  border: none;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+form#loginForm button:hover {
+  background-color: #0056b3;
+}
+
+/* Dashboard Layout */
+h1 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+#stats {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+#stats p {
+  color: black;
+  flex: 1 1 200px;
+  background: #fff;
+  margin: 10px;
+  padding: 20px;
+  border-left: 5px solid #007BFF;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+#dailyBookings,
+#events {
+  margin: 30px 0;
+  padding: 20px;
+  background-color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.05);
+}
+
+#dailyBookings ul,
+#eventList {
+  list-style: none;
+  padding-left: 0;
+}
+
+#dailyBookings li,
+#eventList li {
+  padding: 10px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+#eventForm {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+#eventForm input,
+#eventForm textarea {
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+#eventForm button {
+  width: fit-content;
+  padding: 12px 20px;
+  align-self: flex-start;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#eventForm button:hover {
+  background-color: #218838;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  #stats {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #stats p {
+    width: 90%;
+  }
+}

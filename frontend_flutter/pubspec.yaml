@@ -1,0 +1,41 @@
+name: museum_explorer
+description: A beautiful museum ticket booking app with animations.
+
+publish_to: 'none' # Prevent publishing to pub.dev
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=2.18.0 <3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^0.13.5
+
+  flutter_secure_storage: ^8.0.0
+  flutter_animate: ^4.1.1+1
+  lottie: ^2.3.1
+  shimmer: ^2.0.0
+  google_fonts: ^4.0.4
+  smooth_page_indicator: ^1.0.0+2
+  cached_network_image: ^3.2.3
+  intl: ^0.18.1  # Added for number formatting
+  logger: ^2.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/app_logo.png
+    - assets/images/museum_bg.jpg
+    - assets/images/signup_illustration.png
+    - assets/images/exhibition1.jpg
+    - assets/images/exhibition2.jpg
+    - assets/images/exhibition3.jpg
