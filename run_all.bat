@@ -1,0 +1,13 @@
+@echo off
+echo Starting Museum Ticket Booking Project...
+
+echo [1/3] Starting Django Backend...
+start "Django Backend" cmd /k "cd backend_django && venv\Scripts\activate && pip install requests && python manage.py runserver"
+
+echo [2/3] Starting FastAPI Chatbot...
+start "FastAPI Chatbot" cmd /k "cd fastapi_chatbot && venv2\Scripts\activate && python -m uvicorn main:app --reload --port 8001"
+
+echo [3/3] Starting Flutter Frontend...
+start "Flutter Frontend" cmd /k "cd frontend_flutter && flutter pub get && flutter run -d chrome"
+
+echo All servers are starting up in separate windows!

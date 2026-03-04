@@ -1,7 +1,6 @@
 from django.urls import path
-from .views import register_user, login_user
+from .views import register_user, login_user, chatbot_view
 
 urlpatterns = [
-    path('register/', register_user, name='register'),
-    path('login/', login_user, name='login'),
+    path('chatbot/', chatbot_view, name='chatbot'),  # 🔥 Added Chatbot Route
 ]

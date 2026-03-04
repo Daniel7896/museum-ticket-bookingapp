@@ -4,7 +4,7 @@ import 'package:museum_explorer/auth_service.dart';
 import 'package:museum_explorer/home_screen.dart';
 import 'package:museum_explorer/login_screen.dart';
 import 'package:museum_explorer/signup_screen.dart';
-import 'package:museum_explorer/chat_screen.dart' as chat_screen;  // Import your chat screen here
+import 'package:museum_explorer/chat_screen.dart' as chat_screen;
 import 'package:flutter_animate/flutter_animate.dart';
 
 void main() async {
@@ -53,8 +53,6 @@ class MuseumExplorerApp extends StatelessWidget {
         ),
       ),
       initialRoute: '/splash',
-
-      // Use onGenerateRoute to handle dynamic argument passing
       onGenerateRoute: (settings) {
         switch (settings.name) {
           case '/splash':
@@ -66,14 +64,42 @@ class MuseumExplorerApp extends StatelessWidget {
           case '/home':
             return MaterialPageRoute(builder: (_) => const HomeScreen());
           case '/chat':
-            final userId = settings.arguments as String?;
-            if (userId == null) {
-              // fallback userId if not passed
+            // ✅ Expect token and username as arguments
+            final args = settings.arguments as Map<String, dynamic>?;
+
+            final token = args?['token'] as String?;
+
+            if (token == null) {
               return MaterialPageRoute(
-                  builder: (_) => const chat_screen.ChatScreen(userId: 'defaultUser'));
+                builder: (_) => const Scaffold(
+                  body: Center(
+                      child: Text("⚠️ Token missing. Please login again.")),
+                ),
+              );
+            }
+
+            final username = args?['username'] as String?;
+            if (username == null) {
+              return MaterialPageRoute(
+                builder: (_) => const Scaffold(
+                  body: Center(
+                      child: Text("⚠️ Username missing. Please login again.")),
+                ),
+              );
             }
             return MaterialPageRoute(
-                builder: (_) => chat_screen.ChatScreen(userId: userId));
+              builder: (_) => Scaffold(
+                appBar: AppBar(
+                  title: Text('👋 Welcome $username'),
+                  backgroundColor: Colors.teal,
+                ),
+                body: chat_screen.ChatScreen(
+                  token: token,
+                  username: username,
+                ),
+              ),
+            );
+
           default:
             return MaterialPageRoute(builder: (_) => const SplashScreen());
         }
@@ -121,10 +147,11 @@ class _SplashScreenState extends State<SplashScreen> {
             Image.asset(
               'assets/images/app_logo.png',
               height: 120,
-            ).animate()
-              .scale(duration: 800.milliseconds)
-              .then()
-              .shakeX(delay: 200.ms),
+            )
+                .animate()
+                .scale(duration: 800.milliseconds)
+                .then()
+                .shakeX(delay: 200.ms),
             const SizedBox(height: 24),
             Text(
               'Museum Explorer',

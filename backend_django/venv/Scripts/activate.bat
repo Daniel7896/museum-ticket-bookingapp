@@ -8,7 +8,7 @@ if defined _OLD_CODEPAGE (
     "%SystemRoot%\System32\chcp.com" 65001 > nul
 )
 
-set VIRTUAL_ENV=C:\Users\Daniel\Desktop\museum_ticket_booking_project\backend_django\venv
+set VIRTUAL_ENV=C:\Users\Daniel\Desktop\museum_ticket_booking_project  batch 3   CSE - 'A'\backend_django\venv
 
 if not defined PROMPT set PROMPT=$P$G
 

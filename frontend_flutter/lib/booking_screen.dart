@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:museum_explorer/booking_service.dart';
 
 class BookingScreen extends StatefulWidget {
   const BookingScreen({super.key});
@@ -9,6 +10,8 @@ class BookingScreen extends StatefulWidget {
 }
 
 class _BookingScreenState extends State<BookingScreen> {
+  final BookingService _bookingService = BookingService();
+  bool _isBooking = false;
   int adultCount = 1;
   int childCount = 0;
   bool cameraFee = false;
@@ -352,37 +355,66 @@ class _BookingScreenState extends State<BookingScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           elevation: 5,
         ),
-        onPressed: () {
-          showDialog(
-            context: context,
-            builder: (_) => AlertDialog(
-              title: const Text("Booking Confirmed"),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Date: $formattedDate"),
-                  Text("Time: $selectedTimeSlot"),
-                  Text("Seat Type: $selectedSeatType"),
-                  Text("Adults: $adultCount"),
-                  Text("Children: $childCount"),
-                  Text("VIP: ${isVip ? 'Yes' : 'No'}"),
-                  Text("Camera: ${cameraFee ? 'Yes' : 'No'}"),
-                  Text("Parking: ${hasParking ? 'Yes' : 'No'}"),
-                  if (promoCode.isNotEmpty) Text("Promo Code: $promoCode"),
-                  const SizedBox(height: 10),
-                  Divider(color: Colors.grey.shade300),
-                  const SizedBox(height: 10),
-                  Text("Total: ${currencyFormatter.format(totalPrice)}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        onPressed: _isBooking ? null : () async {
+          setState(() {
+            _isBooking = true;
+          });
+
+          // Call the booking service
+          final Map<String, dynamic> bookingData = {
+            'museum_name': 'Museum Explorer Center', // Replace if dynamic
+            'ticket_type': selectedSeatType,
+            'visit_date': DateFormat('yyyy-MM-dd').format(selectedDate),
+            'amount': totalPrice,
+          };
+
+          final response = await _bookingService.createBooking(bookingData);
+
+          setState(() {
+            _isBooking = false;
+          });
+
+          if (response['success'] == true) {
+            showDialog(
+              context: context,
+              builder: (_) => AlertDialog(
+                title: const Text("Booking Confirmed"),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("Date: $formattedDate"),
+                    Text("Time: $selectedTimeSlot"),
+                    Text("Seat Type: $selectedSeatType"),
+                    Text("Adults: $adultCount"),
+                    Text("Children: $childCount"),
+                    Text("VIP: ${isVip ? 'Yes' : 'No'}"),
+                    Text("Camera: ${cameraFee ? 'Yes' : 'No'}"),
+                    Text("Parking: ${hasParking ? 'Yes' : 'No'}"),
+                    if (promoCode.isNotEmpty) Text("Promo Code: $promoCode"),
+                    const SizedBox(height: 10),
+                    Divider(color: Colors.grey.shade300),
+                    const SizedBox(height: 10),
+                    Text("Total: ${currencyFormatter.format(totalPrice)}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                  ],
+                ),
+                actions: [
+                  TextButton(onPressed: () {
+                     Navigator.pop(context); // close dialog
+                     Navigator.pop(context); // close booking screen
+                  }, child: const Text("OK"))
                 ],
               ),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(context), child: const Text("OK"))
-              ],
-            ),
-          );
+            );
+          } else {
+             ScaffoldMessenger.of(context).showSnackBar(
+               SnackBar(content: Text('Failed to book: ${response['message']}')),
+             );
+          }
         },
-        child: const Text("BOOK NOW", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+        child: _isBooking 
+          ? const CircularProgressIndicator(color: Colors.white)
+          : const Text("BOOK NOW", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
       ),
     );
   }

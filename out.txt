@@ -1,0 +1,1 @@
+python: can't open file "C:\\Users\\Daniel\\Desktop\\museum_ticket_booking_project  batch 3   CSE - 'A'\\manage.py": [Errno 2] No such file or directory

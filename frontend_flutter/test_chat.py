@@ -1,0 +1,1 @@
+import urllib.request as r, json; req = r.Request('http://127.0.0.1:9000/chat', data=json.dumps({'message':'???? kal ?? ??? 5 ticket chahiye', 'user_id':1}).encode('utf-8'), headers={'Content-Type': 'application/json'}); print(r.urlopen(req).read().decode('utf-8'))

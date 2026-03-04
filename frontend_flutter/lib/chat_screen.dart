@@ -1,74 +1,68 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'chat_service.dart'; // Adjust path if your chat_service.dart is in lib/services/
+import 'package:http/http.dart' as http;
+
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, required String userId});
+  final String username; // 🆔 User name or ID
+  final String token;    // 🔑 Auth token
+
+  const ChatScreen({
+    Key? key,
+    required this.username,
+    required this.token,
+  }) : super(key: key);
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  final TextEditingController _messageController = TextEditingController();
-  String _response = 'No response yet.';
+  final TextEditingController _controller = TextEditingController();
+  final List<Map<String, String>> _messages = []; // {'sender': 'user'/'bot', 'text': '...'}
   bool _isLoading = false;
 
-  final ChatService _chatService = ChatService(); // Instantiate your service
+  // 📨 Send message to FastAPI backend
+  Future<void> sendMessage(String message) async {
+    if (message.trim().isEmpty) return;
 
-  @override
-  void dispose() {
-    _messageController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _sendMessage() async {
     setState(() {
+      _messages.add({'sender': 'user', 'text': message});
       _isLoading = true;
-      _response = 'Sending message...';
     });
 
-    final String message = _messageController.text.trim();
-    if (message.isEmpty) {
-      setState(() {
-        _response = 'Please enter a message.';
-        _isLoading = false;
-      });
-      return;
-    }
+    _controller.clear();
 
     try {
-      final responseData = await _chatService.sendMessage(message);
-      setState(() {
-        _response = 'Backend Response: ${responseData['response']}';
-      });
-      _messageController.clear(); // Clear input on success
+      final response = await http.post(
+        Uri.parse('http://127.0.0.1:8000/api/chatbot/'), // Routed through Django
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${widget.token}', // 🔑 Use token for auth
+        },
+        body: jsonEncode({
+          "message": message,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
+        final botReply = data['response'] ?? "🤖 (No response from bot)";
+
+        setState(() {
+          _messages.add({'sender': 'bot', 'text': botReply});
+        });
+      } else {
+        setState(() {
+          _messages.add({
+            'sender': 'bot',
+            'text': "❌ Error ${response.statusCode}: ${response.reasonPhrase}"
+          });
+        });
+      }
     } catch (e) {
       setState(() {
-        _response = 'Error: $e';
+        _messages.add({'sender': 'bot', 'text': "❌ Connection failed: $e"});
       });
-      print('Error sending message: $e');
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
-    }
-  }
-
-  Future<void> _checkBackendHealth() async {
-    setState(() {
-      _isLoading = true;
-      _response = 'Checking backend health...';
-    });
-
-    try {
-      final healthStatus = await _chatService.checkHealth();
-      setState(() {
-        _response = 'Health Status: ${healthStatus['status']} (at ${healthStatus['timestamp']})';
-      });
-    } catch (e) {
-      setState(() {
-        _response = 'Health Check Error: $e';
-      });
-      print('Error checking health: $e');
     } finally {
       setState(() {
         _isLoading = false;
@@ -78,61 +72,60 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Flutter Chatbot Client'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: _messageController,
-              decoration: InputDecoration(
-                labelText: 'Enter your message',
-                border: const OutlineInputBorder(),
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.clear),
-                  onPressed: () => _messageController.clear(),
-                ),
-              ),
-              maxLines: null,
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _sendMessage,
-                    child: _isLoading
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text('Send Message'),
+    return Column(
+      children: [
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.all(12),
+            itemCount: _messages.length,
+            itemBuilder: (context, index) {
+              final msg = _messages[index];
+              final isUser = msg['sender'] == 'user';
+              return Align(
+                alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+                child: Container(
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: isUser ? Colors.blue[200] : Colors.grey[300],
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                ),
-                const SizedBox(width: 10),
-                ElevatedButton(
-                  onPressed: _isLoading ? null : _checkBackendHealth,
-                  child: const Text('Check Health'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Expanded(
-              child: Card(
-                elevation: 4,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(12.0),
                   child: Text(
-                    _response,
+                    msg['text'] ?? '',
                     style: const TextStyle(fontSize: 16),
                   ),
                 ),
-              ),
-            ),
-          ],
+              );
+            },
+          ),
         ),
-      ),
+        if (_isLoading) const LinearProgressIndicator(),
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _controller,
+                  onSubmitted: sendMessage,
+                  decoration: const InputDecoration(
+                    hintText: 'Type your message...',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: () => sendMessage(_controller.text),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.teal,
+                ),
+                child: const Text('Send'),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

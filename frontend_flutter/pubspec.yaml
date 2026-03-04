@@ -33,9 +33,4 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/app_logo.png
-    - assets/images/museum_bg.jpg
-    - assets/images/signup_illustration.png
-    - assets/images/exhibition1.jpg
-    - assets/images/exhibition2.jpg
-    - assets/images/exhibition3.jpg
+    - assets/images/

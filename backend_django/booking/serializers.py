@@ -1,6 +1,7 @@
 # booking/serializers.py
 from django.contrib.auth.models import User
 from rest_framework import serializers
+from .models import Booking
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -16,3 +17,9 @@ class UserSerializer(serializers.ModelSerializer):
             password=validated_data['password']
         )
         return user
+
+class BookingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Booking
+        fields = '__all__'
+        read_only_fields = ('user', 'created_at')
