@@ -60,16 +60,17 @@ def chatbot_view(request):
     user = request.user
     user_id = user.id
     user_message = request.data.get("message")
+    museum_slug = request.data.get("museum_slug", "louvre")  # Default to louvre if missing
 
     if not user_message:
         return Response({'error': 'No message provided'}, status=status.HTTP_400_BAD_REQUEST)
 
     try:
         # Forward to FastAPI Chatbot
-        fastapi_url = "http://127.0.0.1:8001/chat"  # Change to your FastAPI URL if needed
+        fastapi_url = "http://127.0.0.1:9000/chat"  # Changed to 9000 since uvicorn runs on 9000
         response = requests.post(
             fastapi_url,
-            json={"message": user_message, "user_id": user_id},
+            json={"message": user_message, "user_id": user_id, "museum_slug": museum_slug},
             timeout=10  # seconds
         )
 
@@ -86,3 +87,23 @@ def chatbot_view(request):
             {"error": "Failed to connect to chatbot service", "details": str(e)},
             status=status.HTTP_502_BAD_GATEWAY
         )
+
+from core.models import MuseumTenant
+from django.shortcuts import get_object_or_404
+
+# ========================
+# ✅ Museum Config API (Public)
+# ========================
+@api_view(['GET'])
+def museum_config(request, slug):
+    museum = get_object_or_404(MuseumTenant, slug=slug, is_active=True)
+    return Response({
+        'name': museum.name,
+        'slug': museum.slug,
+        'logo_url': museum.logo_url,
+        'primary_color': museum.primary_color,
+        'timings': museum.timings,
+        'ticket_price_adult': museum.ticket_price_adult,
+        'ticket_price_child': museum.ticket_price_child,
+        'location': museum.location,
+    }, status=status.HTTP_200_OK)

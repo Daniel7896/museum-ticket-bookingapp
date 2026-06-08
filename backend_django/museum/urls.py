@@ -19,5 +19,5 @@ urlpatterns = [
     path('api/bookings/', BookingListCreateView.as_view(), name='booking_list_create'),
     path('api/', include('api.urls')),
     path('dashboard/', include('dashboard.urls')),
-
+    path('', include('core.urls')), # Includes signup, login, logout
 ]

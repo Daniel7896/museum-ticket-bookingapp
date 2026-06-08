@@ -30,6 +30,7 @@ class ChatRequest(BaseModel):
     message: str
     user_id: Optional[int] = None
     language: Optional[str] = "en"
+    museum_slug: Optional[str] = "louvre"  # Added for SaaS multi-tenancy
 
 class ChatResponse(BaseModel):
     response: str
@@ -347,7 +348,24 @@ async def chat(req: ChatRequest):
                 confidence = 0.8
 
         elif detected_intent == "info":
-            response_text = RESPONSES["info"].get(lang, RESPONSES["info"]["en"])
+            # Fetch dynamic info from Django SaaS API
+            try:
+                import requests
+                django_api = f"http://127.0.0.1:8000/api/museums/{req.museum_slug}/"
+                response = requests.get(django_api, timeout=5)
+                if response.status_code == 200:
+                    data = response.json()
+                    response_text = (
+                        f"ℹ️ {data['name']} Info:\n"
+                        f"🕐 Timings: {data['timings']}\n"
+                        f"💰 Entry: ₹{data['ticket_price_adult']} (Adults), ₹{data['ticket_price_child']} (Children)\n"
+                        f"📍 Location: {data['location']}"
+                    )
+                else:
+                    response_text = RESPONSES["info"].get(lang, RESPONSES["info"]["en"])
+            except Exception as e:
+                print(f"Error fetching museum config: {e}")
+                response_text = RESPONSES["info"].get(lang, RESPONSES["info"]["en"])
 
         elif detected_intent == "cancel":
             response_text = RESPONSES["cancel"].get(lang, RESPONSES["cancel"]["en"])

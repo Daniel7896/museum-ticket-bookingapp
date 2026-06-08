@@ -6,6 +6,7 @@ from django.contrib.auth.models import User
 
 class Booking(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
+    museum = models.ForeignKey('core.MuseumTenant', on_delete=models.CASCADE, null=True, blank=True)
     museum_name = models.CharField(max_length=100)
     ticket_type = models.CharField(max_length=50)
     visit_date = models.DateField()
